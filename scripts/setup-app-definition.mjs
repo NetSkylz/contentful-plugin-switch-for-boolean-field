@@ -9,6 +9,9 @@
  *   CONTENTFUL_APP_DEF_ID    (optionnel)   si présent, met à jour cette définition
  *   APP_SRC                  (optionnel)   URL de dev, par défaut http://localhost:3000
  *                                          (ignoré si un bundle a déjà été uploadé)
+ *
+ * Option --install : installe aussi l'app dans CONTENTFUL_SPACE_ID /
+ * CONTENTFUL_ENVIRONMENT_ID (master par défaut).
  */
 import { createClient } from 'contentful-management';
 
@@ -62,4 +65,17 @@ if (CONTENTFUL_APP_DEF_ID) {
   );
   console.log(`Définition créée : ${result.sys.id}`);
   console.log(`Ajoute-la dans ton .env :  CONTENTFUL_APP_DEF_ID=${result.sys.id}`);
+}
+
+if (process.argv.includes('--install')) {
+  const { CONTENTFUL_SPACE_ID, CONTENTFUL_ENVIRONMENT_ID = 'master' } = process.env;
+  if (!CONTENTFUL_SPACE_ID) {
+    console.error('--install demande CONTENTFUL_SPACE_ID.');
+    process.exit(1);
+  }
+  await client.appInstallation.upsert(
+    { spaceId: CONTENTFUL_SPACE_ID, environmentId: CONTENTFUL_ENVIRONMENT_ID, appDefinitionId: result.sys.id },
+    { parameters: {} },
+  );
+  console.log(`App installée dans ${CONTENTFUL_SPACE_ID} / ${CONTENTFUL_ENVIRONMENT_ID}`);
 }
