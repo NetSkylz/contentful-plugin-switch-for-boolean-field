@@ -10,8 +10,10 @@
     "test": "vitest run",
     "typecheck": "tsc -p .",
     "setup-app": "node --env-file-if-exists=.env scripts/setup-app-definition.mjs",
-    "upload": "contentful-app-scripts upload --bundle-dir ./dist",
-    "upload-ci": "contentful-app-scripts upload --ci --bundle-dir ./dist --organization-id $CONTENTFUL_ORG_ID --definition-id $CONTENTFUL_APP_DEF_ID --token $CONTENTFUL_ACCESS_TOKEN",
+    "upload": "node --env-file-if-exists=.env scripts/upload.mjs",
+    "deploy": "npm run build && npm run upload",
+    "install-app": "node --env-file-if-exists=.env scripts/install-app.mjs",
+    "uninstall-app": "node --env-file-if-exists=.env scripts/install-app.mjs --uninstall",
     "migrate": "node --env-file-if-exists=.env scripts/migrate.mjs"
   },
   "dependencies": {

@@ -31,6 +31,14 @@ const definition = {
   parameters: {
     instance: [
       {
+        id: 'display',
+        name: 'Affichage',
+        description: 'Switch on/off ou case à cocher.',
+        type: 'Enum',
+        options: [{ switch: 'Switch (toggle)' }, { checkbox: 'Case à cocher' }],
+        default: 'switch',
+      },
+      {
         id: 'trueLabel',
         name: 'Libellé quand activé',
         description: 'Texte affiché à côté du switch quand la valeur est true.',
@@ -64,7 +72,7 @@ if (CONTENTFUL_APP_DEF_ID) {
     { ...definition, src: APP_SRC ?? 'http://localhost:3000' },
   );
   console.log(`Définition créée : ${result.sys.id}`);
-  console.log(`Ajoute-la dans ton .env :  CONTENTFUL_APP_DEF_ID=${result.sys.id}`);
+  console.log(`Ajoute-la dans ton .env (et dans .env.example pour l'équipe) :  CONTENTFUL_APP_DEF_ID=${result.sys.id}`);
 }
 
 if (process.argv.includes('--install')) {

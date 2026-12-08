@@ -1,4 +1,4 @@
-import { Flex, Switch, Text, TextLink } from '@contentful/f36-components';
+import { Checkbox, Flex, Switch, Text, TextLink } from '@contentful/f36-components';
 import type { SwitchSettings } from '../settings';
 
 export interface BooleanSwitchProps {
@@ -13,14 +13,16 @@ export interface BooleanSwitchProps {
 
 /**
  * Composant purement visuel, sans dépendance au SDK : facile à tester.
+ * Affiche un switch (par défaut) ou une case à cocher selon settings.display.
  */
 export const BooleanSwitch = ({ value, onChange, onClear, isDisabled, settings, id }: BooleanSwitchProps) => {
   const isUnset = value === undefined;
   const label = isUnset ? 'Non renseigné' : value ? settings.trueLabel : settings.falseLabel;
+  const Control = settings.display === 'checkbox' ? Checkbox : Switch;
 
   return (
     <Flex alignItems="center" gap="spacingM">
-      <Switch
+      <Control
         id={id}
         isChecked={value === true}
         isDisabled={isDisabled}
@@ -31,7 +33,7 @@ export const BooleanSwitch = ({ value, onChange, onClear, isDisabled, settings, 
         <Text fontColor={isUnset ? 'gray500' : 'gray900'} testId="boolean-switch-label">
           {label}
         </Text>
-      </Switch>
+      </Control>
       {!isUnset && onClear && !isDisabled && (
         <TextLink as="button" variant="secondary" onClick={onClear} testId="boolean-switch-clear">
           Effacer

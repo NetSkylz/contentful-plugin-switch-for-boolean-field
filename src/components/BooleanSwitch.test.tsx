@@ -48,7 +48,23 @@ describe('BooleanSwitch', () => {
   });
 });
 
+describe('BooleanSwitch en mode case à cocher', () => {
+  it('affiche une case à cocher et envoie la valeur', async () => {
+    const onChange = vi.fn();
+    render(<BooleanSwitch value={false} onChange={onChange} settings={resolveSettings({ display: 'checkbox' })} />);
+    expect(screen.queryByRole('switch')).toBeNull();
+    const box = screen.getByRole('checkbox') as HTMLInputElement;
+    expect(box.checked).toBe(false);
+    await userEvent.click(box);
+    expect(onChange).toHaveBeenCalledWith(true);
+  });
+});
+
 describe('resolveSettings', () => {
+  it('affiche un switch par défaut, même avec une valeur inconnue', () => {
+    expect(resolveSettings({ display: 'radio' }).display).toBe('switch');
+  });
+
   it('retombe sur Oui / Non si vide', () => {
     expect(resolveSettings({ trueLabel: '  ', falseLabel: undefined })).toEqual(DEFAULT_SETTINGS);
     expect(resolveSettings(null)).toEqual(DEFAULT_SETTINGS);

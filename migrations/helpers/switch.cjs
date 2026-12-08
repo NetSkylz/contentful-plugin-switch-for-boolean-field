@@ -1,11 +1,29 @@
 /**
- * Petites fonctions pour rendre les migrations lisibles :
+ * Helper de migration : choisir l'affichage d'un champ booléen.
  *
- *   const { useSwitch, useRadio, useCheckbox } = require('./helpers/switch.cjs');
+ *   const { useSwitch, useCheckbox, useRadio } = require('./helpers/switch.cjs');
+ *
  *   useSwitch(article, 'isFeatured', { trueLabel: 'Mis en avant', falseLabel: 'Normal' });
+ *   useCheckbox(article, ['isPremium', 'isArchived']);   // plusieurs champs d'un coup
+ *   useRadio(article, 'isPublic');                       // retour à l'éditeur natif
  *
- * L'ID de l'app est lu dans la variable d'environnement CONTENTFUL_APP_DEF_ID
- * (celui affiché par `npm run setup-app`, ou dans Apps → Custom apps).
+ * | Fonction      | Affichage                          | Fourni par                       |
+ * | ------------- | ---------------------------------- | -------------------------------- |
+ * | useSwitch     | interrupteur on/off                | l'app Switch for boolean field   |
+ * | useCheckbox   | case à cocher                      | l'app Switch for boolean field   |
+ * | useRadio      | boutons radio Oui / Non            | Contentful (éditeur natif)       |
+ *
+ * Pourquoi la case à cocher passe par l'app : Contentful ne propose nativement
+ * que les boutons radio pour un champ Boolean (le widget « checkbox » natif est
+ * réservé aux listes de textes).
+ *
+ * Options (toutes facultatives) :
+ *   trueLabel   libellé quand la valeur est true   (défaut : « Oui »)
+ *   falseLabel  libellé quand la valeur est false  (défaut : « Non »)
+ *   helpText    texte d'aide affiché sous le champ
+ *
+ * useSwitch / useCheckbox ont besoin de CONTENTFUL_APP_DEF_ID (lu dans .env par
+ * `npm run migrate`) et de l'app installée dans l'environnement ciblé.
  */
 
 const appId = () => {
@@ -13,7 +31,7 @@ const appId = () => {
   if (!id) {
     throw new Error(
       "CONTENTFUL_APP_DEF_ID n'est pas défini. Renseigne l'ID de l'app « Switch for boolean field » " +
-        '(Apps → Custom apps → Switch for boolean field) avant de lancer la migration.',
+        'dans .env (voir .env.example) avant de lancer la migration.',
     );
   }
   return id;
@@ -27,19 +45,25 @@ const labels = (opts = {}) => {
   return settings;
 };
 
-/** Affiche le champ booléen sous forme de switch on/off. */
-function useSwitch(contentType, fieldId, opts) {
-  contentType.changeFieldControl(fieldId, 'app', appId(), labels(opts));
+const forEachField = (fieldIds, fn) => [].concat(fieldIds).forEach(fn);
+
+/** Interrupteur on/off (app Switch for boolean field). */
+function useSwitch(contentType, fieldIds, opts) {
+  forEachField(fieldIds, (fieldId) =>
+    contentType.changeFieldControl(fieldId, 'app', appId(), { display: 'switch', ...labels(opts) }),
+  );
 }
 
-/** Revient à l'éditeur natif de Contentful : boutons radio Oui / Non. */
-function useRadio(contentType, fieldId, opts) {
-  contentType.changeFieldControl(fieldId, 'builtin', 'boolean', labels(opts));
+/** Case à cocher (app Switch for boolean field). */
+function useCheckbox(contentType, fieldIds, opts) {
+  forEachField(fieldIds, (fieldId) =>
+    contentType.changeFieldControl(fieldId, 'app', appId(), { display: 'checkbox', ...labels(opts) }),
+  );
 }
 
-/** Éditeur natif de Contentful : case à cocher. */
-function useCheckbox(contentType, fieldId, opts) {
-  contentType.changeFieldControl(fieldId, 'builtin', 'checkbox', labels(opts));
+/** Boutons radio Oui / Non : l'éditeur natif de Contentful. Ne nécessite pas l'app. */
+function useRadio(contentType, fieldIds, opts) {
+  forEachField(fieldIds, (fieldId) => contentType.changeFieldControl(fieldId, 'builtin', 'boolean', labels(opts)));
 }
 
-module.exports = { useSwitch, useRadio, useCheckbox };
+module.exports = { useSwitch, useCheckbox, useRadio };
