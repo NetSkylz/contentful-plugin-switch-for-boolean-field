@@ -1,12 +1,13 @@
 /**
  * Exemple : afficher des champs booléens sous forme de case à cocher.
  *
- *   npm run migrate -- migrations/examples/04-checkbox.cjs
+ *   npm run migrate -- migrations/examples/04-checkbox.ts
  */
-const { useCheckbox } = require('../helpers/switch.cjs');
+import type Migration from 'contentful-migration';
+import { useCheckbox } from '../helpers/switch.ts';
 
-module.exports = function (migration) {
+export default function checkbox(migration: Migration) {
   const article = migration.editContentType('article');
 
   useCheckbox(article, ['isPremium', 'isArchived'], { trueLabel: 'Oui', falseLabel: 'Non' });
-};
+}

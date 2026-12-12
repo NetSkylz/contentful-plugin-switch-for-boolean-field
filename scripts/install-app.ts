@@ -10,7 +10,7 @@
  * On peut surcharger ponctuellement :  CONTENTFUL_ENVIRONMENT_ID=staging npm run install-app
  */
 import { createClient } from 'contentful-management';
-import { requireEnv } from './env.mjs';
+import { errorMessage, httpStatus, requireEnv } from './env.ts';
 
 const { CONTENTFUL_ACCESS_TOKEN, CONTENTFUL_SPACE_ID, CONTENTFUL_APP_DEF_ID } = requireEnv(
   'CONTENTFUL_ACCESS_TOKEN',
@@ -34,8 +34,8 @@ try {
     console.log('Étape suivante : associer le switch à des champs (Appearance, écran de config ou migration).');
   }
 } catch (e) {
-  const status = e?.status ?? e?.response?.status;
-  console.error(e?.message ?? e);
+  const status = httpStatus(e);
+  console.error(errorMessage(e));
   if (status === 404) {
     console.error('→ Vérifie CONTENTFUL_SPACE_ID, CONTENTFUL_ENVIRONMENT_ID et CONTENTFUL_APP_DEF_ID (la définition doit appartenir à l’organisation du space).');
   }

@@ -10,7 +10,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { requireEnv } from './env.mjs';
+import { requireEnv } from './env.ts';
 
 const { CONTENTFUL_ORG_ID, CONTENTFUL_APP_DEF_ID, CONTENTFUL_ACCESS_TOKEN } = requireEnv(
   'CONTENTFUL_ORG_ID',

@@ -13,7 +13,7 @@
  * Option --install : installe aussi l'app dans CONTENTFUL_SPACE_ID /
  * CONTENTFUL_ENVIRONMENT_ID (master par défaut).
  */
-import { createClient } from 'contentful-management';
+import { createClient, type CreateAppDefinitionProps } from 'contentful-management';
 
 const { CONTENTFUL_ACCESS_TOKEN, CONTENTFUL_ORG_ID, CONTENTFUL_APP_DEF_ID, APP_SRC } = process.env;
 
@@ -22,7 +22,7 @@ if (!CONTENTFUL_ACCESS_TOKEN || !CONTENTFUL_ORG_ID) {
   process.exit(1);
 }
 
-const definition = {
+const definition: Omit<CreateAppDefinitionProps, 'src' | 'bundle'> = {
   name: 'Switch for boolean field',
   locations: [
     { location: 'app-config' },

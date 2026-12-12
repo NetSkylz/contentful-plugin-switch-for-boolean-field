@@ -1,6 +1,6 @@
 # Switch for boolean field
 
-A Contentful app (React + Forma 36) that changes how **Boolean** fields are displayed in the entry editor:
+A Contentful app (React + Forma 36, written in TypeScript) that changes how **Boolean** fields are displayed in the entry editor:
 
 | Display | Provided by | Migration helper |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ Changing how a field is displayed **never touches the data**. Only the editing c
 
 ## 1. Prerequisites
 
-- **Node.js 22.9 or later** (`node -v`) and npm.
+- **Node.js 22.18 or later** (`node -v`) and npm. The scripts and migrations are TypeScript files that Node runs directly, with no build step.
 - A **personal CMA token**: [app.contentful.com/account/profile/cma_tokens](https://app.contentful.com/account/profile/cma_tokens) → *Generate personal token*. It has the same permissions as your account.
 - Enough permissions in Contentful:
 
@@ -103,13 +103,14 @@ There are three ways to do it. Migrations are recommended: they're versioned, re
 
 ### 4.1 With a migration (recommended)
 
-The helper [`migrations/helpers/switch.cjs`](migrations/helpers/switch.cjs) covers all three cases:
+The helper [`migrations/helpers/switch.ts`](migrations/helpers/switch.ts) covers all three cases. A migration file default-exports its migration function:
 
-```js
-// migrations/2026-12-08-article-booleans.cjs
-const { useSwitch, useCheckbox, useRadio } = require('./helpers/switch.cjs');
+```ts
+// migrations/2026-12-08-article-booleans.ts
+import type Migration from 'contentful-migration';
+import { useSwitch, useCheckbox, useRadio } from './helpers/switch.ts';
 
-module.exports = function (migration) {
+export default function articleBooleans(migration: Migration) {
   const article = migration.editContentType('article');
 
   // On/off switch with custom labels
@@ -120,7 +121,7 @@ module.exports = function (migration) {
 
   // Back to Contentful's native radio buttons
   useRadio(article, 'isPublic');
-};
+}
 ```
 
 | Function | Signature | Needs the app installed? |
@@ -129,13 +130,13 @@ module.exports = function (migration) {
 | `useCheckbox` | `useCheckbox(contentType, fieldId \| fieldId[], options?)` | yes |
 | `useRadio` | `useRadio(contentType, fieldId \| fieldId[], options?)` | no |
 
-`options`: `{ trueLabel?, falseLabel?, helpText? }`, see [§5](#5-field-settings).
+`options` (type `BooleanFieldOptions`): `{ trueLabel?, falseLabel?, helpText? }`, see [§5](#5-field-settings). The helper exports its types (`BooleanFieldOptions`, `FieldIds`), so your editor autocompletes and checks the arguments.
 
 Run the migration:
 
 ```bash
-npm run migrate -- migrations/2026-12-08-article-booleans.cjs          # shows the plan and asks for confirmation
-npm run migrate -- migrations/2026-12-08-article-booleans.cjs --yes    # no confirmation (CI)
+npm run migrate -- migrations/2026-12-08-article-booleans.ts          # shows the plan and asks for confirmation
+npm run migrate -- migrations/2026-12-08-article-booleans.ts --yes    # no confirmation (CI)
 ```
 
 The migration runs against the space and environment in `.env`. **Try it on a dev environment first**, then replay the same file on `master`.
@@ -144,12 +145,12 @@ Ready-to-adapt examples in [`migrations/examples/`](migrations/examples):
 
 | File | What it shows |
 | --- | --- |
-| `01-article-use-switch.cjs` | switch existing fields to the toggle |
-| `02-new-field-with-switch.cjs` | create a new Boolean field that uses the toggle right away |
-| `03-article-rollback-to-radio.cjs` | go back to radio buttons |
-| `04-checkbox.cjs` | display fields as checkboxes |
+| `01-article-use-switch.ts` | switch existing fields to the toggle |
+| `02-new-field-with-switch.ts` | create a new Boolean field that uses the toggle right away |
+| `03-article-rollback-to-radio.ts` | go back to radio buttons |
+| `04-checkbox.ts` | display fields as checkboxes |
 
-The helper only uses the standard [`contentful-migration`](https://github.com/contentful/contentful-migration) API (`changeFieldControl`). It also works with other migration tooling: just copy the file.
+The helper only uses the standard [`contentful-migration`](https://github.com/contentful/contentful-migration) API (`changeFieldControl`). It also works with other migration tooling: just copy the file. Note that the `contentful-migration` CLI itself only loads CommonJS files: run TypeScript migrations with `npm run migrate`.
 
 ### 4.2 In the web app, one field at a time
 
@@ -211,13 +212,13 @@ src/
   locations/ConfigScreen.tsx     configuration screen: pick fields
   settings.ts                    field settings and defaults
 migrations/
-  helpers/switch.cjs             useSwitch / useCheckbox / useRadio (+ tests)
+  helpers/switch.ts              useSwitch / useCheckbox / useRadio (+ tests)
   examples/                      example migrations
 scripts/
-  setup-app-definition.mjs       creates / updates the app definition
-  upload.mjs                     releases dist/ as a new version
-  install-app.mjs                installs / uninstalls the app in an environment
-  migrate.mjs                    runs a migration using the .env config
+  setup-app-definition.ts        creates / updates the app definition
+  upload.ts                      releases dist/ as a new version
+  install-app.ts                 installs / uninstalls the app in an environment
+  migrate.ts                     runs a migration using the .env config
 ```
 
 ## 7. First-time setup in another organization
