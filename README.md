@@ -49,8 +49,8 @@ Changing how a field is displayed **never touches the data**. Only the editing c
 Then, once:
 
 ```bash
-git clone <this repo>
-cd contentful-switch-for-boolean-field
+git clone https://github.com/NetSkylz/contentful-plugin-switch-for-boolean-field.git
+cd contentful-plugin-switch-for-boolean-field
 npm install
 cp .env.example .env
 ```
